@@ -1,3 +1,4 @@
+%%writefile app.py
 import streamlit as st
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
@@ -26,13 +27,15 @@ def rysuj_pokoj(ax, kolor_tla, liczba_sniegu):
     okno_szyba = patches.Rectangle((-8.2, 3.8), 3.9, 3.9, color='#0B1D3A', zorder=1.6)
     ax.add_patch(okno_szyba)
 
+    # Stały seed dla elementów okna (gwiazdy i śnieg), aby nie ruszały się przy innych suwakach
+    random.seed(100)
     # Gwiazdy za oknem
     for _ in range(6):
         gx = random.uniform(-8.0, -4.5)
         gy = random.uniform(4.0, 7.5)
         ax.plot(gx, gy, '*', color='#FFD700', markersize=random.uniform(3, 6), zorder=1.7)
 
-    # Spadający śnieg za oknem (liczba kontrolowana suwakiem)
+    # Spadający śnieg za oknem (liczba kontrolowana suwakiem, położenie niezmienne przy zmianie innych parametrów)
     for _ in range(liczba_sniegu):
         sx = random.uniform(-8.1, -4.4)
         sy = random.uniform(3.9, 7.6)
@@ -98,7 +101,7 @@ def rysuj_pokoj(ax, kolor_tla, liczba_sniegu):
         bombka = patches.Circle((bx, by), 0.25, color=kolory_bombek[i % len(kolory_bombek)], zorder=3)
         ax.add_patch(bombka)
 
-def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_poziom):
+def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_poziom, kolor_stroju):
     """Tworzy i zwraca obiekt Figure z rysunkiem."""
     fig, ax = plt.subplots(figsize=(8, 8))
     fig.patch.set_facecolor(kolor_tla)
@@ -119,8 +122,8 @@ def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_p
     ax.plot([-4.5 + dx, -2.5 + dx], [-0.5, -0.8], color='#FFD700', linewidth=4, zorder=3)
 
     # Nogi
-    nogawka_lewa = patches.Rectangle((-1.5 + dx, -7.0), 0.8, 2.0, color='#D32F2F', zorder=2)
-    nogawka_prawa = patches.Rectangle((0.7 + dx, -7.0), 0.8, 2.0, color='#D32F2F', zorder=2)
+    nogawka_lewa = patches.Rectangle((-1.5 + dx, -7.0), 0.8, 2.0, color=kolor_stroju, zorder=2)
+    nogawka_prawa = patches.Rectangle((0.7 + dx, -7.0), 0.8, 2.0, color=kolor_stroju, zorder=2)
     ax.add_patch(nogawka_lewa)
     ax.add_patch(nogawka_prawa)
 
@@ -129,8 +132,8 @@ def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_p
     ax.add_patch(but_lewy)
     ax.add_patch(but_prawy)
 
-    # Czerwony strój
-    brzuch = patches.Ellipse((0 + dx, -3), 6, 5, color='#D32F2F', zorder=2)
+    # Strój Mikołaja (kolor wybrany przez użytkownika)
+    brzuch = patches.Ellipse((0 + dx, -3), 6, 5, color=kolor_stroju, zorder=2)
     ax.add_patch(brzuch)
 
     pas = patches.Rectangle((-2.9 + dx, -3.3), 5.8, 0.6, color='black', zorder=3)
@@ -139,12 +142,12 @@ def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_p
     ax.add_patch(klamra)
 
     # Ręce
-    reka_lewa = patches.Ellipse((-3.0 + dx, -2.5), 1.8, 0.8, angle=30, color='#D32F2F', zorder=3)
+    reka_lewa = patches.Ellipse((-3.0 + dx, -2.5), 1.8, 0.8, angle=30, color=kolor_stroju, zorder=3)
     rekawiczka_lewa = patches.Circle((-3.8 + dx, -2.1), 0.5, color='white', zorder=4)
     ax.add_patch(reka_lewa)
     ax.add_patch(rekawiczka_lewa)
 
-    reka_prawa = patches.Ellipse((3.0 + dx, -2.0), 1.8, 0.8, angle=-30, color='#D32F2F', zorder=3)
+    reka_prawa = patches.Ellipse((3.0 + dx, -2.0), 1.8, 0.8, angle=-30, color=kolor_stroju, zorder=3)
     rekawiczka_prawa = patches.Circle((3.8 + dx, -1.2), 0.5, color='white', zorder=4)
     ax.add_patch(reka_prawa)
     ax.add_patch(rekawiczka_prawa)
@@ -162,7 +165,7 @@ def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_p
     ax.add_patch(nos)
 
     # Broda (promień kontrolowany suwakiem)
-    punkty_brody = [
+    punkty_brody = [ 
         (0 + dx, -1), (-0.7 + dx, -0.8), (0.7 + dx, -0.8),
         (-1.2 + dx, -0.3), (1.2 + dx, -0.3), (-0.4 + dx, -1.4), (0.4 + dx, -1.4)
     ]
@@ -173,7 +176,7 @@ def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_p
     # Czapka
     czapka_x = [-1.8 + dx, 1.8 + dx, 0 + dx]
     czapka_y = [2.2, 2.2, 5.5]
-    czapka = patches.Polygon(xy=list(zip(czapka_x, czapka_y)), color='#D32F2F', zorder=4)
+    czapka = patches.Polygon(xy=list(zip(czapka_x, czapka_y)), color=kolor_stroju, zorder=4)
     ax.add_patch(czapka)
 
     futro_czapki = patches.Rectangle((-1.9 + dx, 1.9), 3.8, 0.5, color='white', zorder=5)
@@ -197,7 +200,7 @@ def rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_p
     return fig
 
 # Streamlit App UI
-st.set_page_config(page_title="Świąteczna Kartka", layout="centered")
+lens = st.set_page_config(page_title="Świąteczna Kartka", layout="centered")
 st.title("🎄 Generator Świątecznych Kartek")
 
 # Sidebar panel z kontrolkami
@@ -205,8 +208,9 @@ st.sidebar.header("Ustawienia Kartki")
 imię = st.sidebar.text_input("Wpisz swoje imię:", "Marek")
 liczba_sniegu = st.sidebar.slider("Liczba płatków śniegu za oknem:", min_value=0, max_value=50, value=15)
 
-# NOWE KONTROLKI:
+# KONTROLKI KOLORÓW I WYGLĄDU MIKOŁAJA:
 kolor_skory = st.sidebar.color_picker("Kolor skóry Mikołaja:", "#FFD1A9")
+kolor_stroju = st.sidebar.color_picker("Kolor stroju Mikołaja:", "#D32F2F")
 dlugosc_brody = st.sidebar.slider("Długość (bujność) brody:", min_value=0.5, max_value=1.5, value=0.9, step=0.1)
 sadza_poziom = st.sidebar.slider("Ilość sadzy z kominka na Mikołaju:", min_value=0, max_value=80, value=0, step=5)
 
@@ -225,5 +229,5 @@ st.subheader(f"❄️ Wesołych Świąt, {imię}! ❄️")
 st.write("Oto Twój spersonalizowany, przytulny pokój z kominkiem i Świętym Mikołajem.")
 
 # Renderowanie rysunku z nowymi parametrami
-fig = rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_poziom)
+fig = rysuj_mikolaja(kolor_tla, liczba_sniegu, kolor_skory, dlugosc_brody, sadza_poziom, kolor_stroju)
 st.pyplot(fig)
